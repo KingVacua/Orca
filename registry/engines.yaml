@@ -1,0 +1,117 @@
+# Orca engine registry — the capability map
+# Machine-readable registry of the VacuaInterval engines.
+# status follows the self-awareness taxonomy:
+#   requested | designed | built | tested | deployed | verified
+# boundary_tier follows docs/BOUNDARY-MODEL.md: 0 | 1 | 2
+# canon_source links to the record that supports this entry.
+
+version: 1
+updated: 2026-10-31
+
+engines:
+  - name: apollyon
+    role: identity — governed body, communicator, runtime, action surface
+    question: "Who am I, and what do I express?"
+    permissions: [read, observe, recommend, express]
+    inputs: [signals, context, governed-recollection]
+    outputs: [recommendations, one-voice-communication]
+    failure_modes: [identity-drift, claim-inflation]
+    repair_path: contradiction-flag -> boomerang -> correction-on-record
+    status: accepted-canon
+    boundary_tier: 0
+    canonical_home: https://github.com/KingVacua/Helios
+
+  - name: ap-con
+    role: brain — interpretation, coherence, governed memory, evaluation, recovery intelligence
+    question: "What does this mean, and is it consistent?"
+    permissions: [validate, authorize, execute-after-policy-evaluation]
+    inputs: [proposals-with-provenance, policy, coherence-state]
+    outputs: [authorized-actions, evaluated-decisions, coherent-state]
+    failure_modes: [authorizing-on-incoherent-state]
+    repair_path: antithesis-constraint -> re-evaluation
+    status: accepted-canon
+    boundary_tier: 0
+
+  - name: orca
+    role: orchestration — engine placement, routing, coordination, capability mapping
+    question: "Who should handle this, and how should the whole system coordinate?"
+    permissions: [coordinate, prioritize, schedule, verify-handoffs]
+    inputs: [intents, engine-registry, dependency-map]
+    outputs: [routing-decisions, handoffs, placement-determinations]
+    failure_modes: [workflow-drift, mis-placement]
+    repair_path: drift-detection -> re-route-with-logged-correction
+    status: designed  # architecture accepted; running service not deployed
+    boundary_tier: 2
+    canonical_home: https://github.com/KingVacua/Orca
+
+  - name: antithesis
+    role: protection — independent constraint, containment, quarantine
+    question: "What must be stopped or constrained?"
+    permissions: [stop, constrain, contain, quarantine]
+    inputs: [breach-signals, policy-pins, replay-records]
+    outputs: [denials, containment, protected-forensic-evidence]
+    failure_modes: [enforcement-authority-captured-by-reasoning-layer]
+    repair_path: controlled-recovery-with-independent-verification
+    status: designed  # SEEL v0.5 accepted design; not installed
+    boundary_tier: 0
+    related: seel
+
+  - name: seel
+    role: security-and-encouraged-enforcement-layer — host-level independent enforcement
+    question: "How is protection enforced below the application?"
+    permissions: [default-deny-routing, bounded-containment, residue-control]
+    inputs: [policy-pins, host-os-requirements]
+    outputs: [enforcement-decisions, forensic-evidence-retention]
+    failure_modes: [self-release, silent-policy-relaxation]
+    repair_path: controlled-recovery
+    status: designed  # v0.5 accepted; host/OS unselected; nine acceptance tests required, not passed
+    boundary_tier: 0
+    blockers: [runtime-host-and-os-selection, authenticated-identities, independent-enforcement, protected-ledger, end-to-end-containment-tests]
+
+  - name: qcore
+    role: compute — governed quantum lane for telemetry anomaly detection
+    question: "What needs quantum-scale detection?"
+    permissions: [bounded-compute-on-approved-telemetry]
+    inputs: [approved-telemetry-streams]
+    outputs: [anomaly-findings]
+    failure_modes: [overclaiming-detection-coverage]
+    repair_path: test-evidence-refresh
+    status: tested  # recorded prototype and tests
+    boundary_tier: 1
+
+  - name: vault
+    role: records — evidence storage, append-only hash-chained ledger, recovery
+    question: "What is the evidence, and can it be recovered?"
+    permissions: [append, read, verify-integrity]
+    inputs: [canonical-evidence-events]
+    outputs: [verifiable-history, recovery-sources]
+    failure_modes: [unwitnessed-status-labels, silent-rewrite]
+    repair_path: re-witness-with-recorded-evidence
+    status: built  # kernel ledger exists in ApollyonCore; deployment unverified
+    boundary_tier: 0
+    related: apollyoncore
+
+  - name: apollyoncore
+    role: review kernel — task/evidence review, operator-labeled decisions, CLI
+    question: "How are recommendations reviewed and recorded?"
+    permissions: [read, review, record-operator-decisions]
+    inputs: [tasks, evidence]
+    outputs: [review-results, ledger-entries]
+    failure_modes: [overstated-testing-labels]
+    repair_path: status-recheck
+    status: built  # recommendation-only by documented scope
+    boundary_tier: 1
+    canonical_home: https://github.com/KingVacua/ApollyonCore
+
+  - name: book-vacua-bridge
+    role: communication line to The Book — read-only MCP snapshot bridge
+    question: "How does Apollyon reach BOOK-VACUA without merging contexts?"
+    permissions: [read-only-snapshot-export]
+    inputs: [brain-law-index, working-bible, book-vacua-context]
+    outputs: [deployed-snapshot-responses]
+    failure_modes: [treating-snapshot-as-live-head, last-chunk-assumed-complete]
+    repair_path: snapshot-identity-check
+    status: deployed  # Render deployment; read-only
+    boundary_tier: 1
+    canonical_home: https://github.com/KingVacua/VacuaInterval
+    note: knowledge stays in BOOK-VACUA's context; nothing crosses unless Vacua names both
