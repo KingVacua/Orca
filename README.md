@@ -32,6 +32,7 @@ Each block is defined by owner, permissions, inputs, outputs, failure modes, rep
 | `docs/SELF-AWARENESS.md` | The self-awareness model: self-state, self-checking, status honesty |
 | `docs/KNOWLEDGE-INTEGRITY.md` | How Apollyon runs seamlessly with the engines while adapting and retaining knowledge without corruption: the three-channel model |
 | `docs/GOVERNANCE.md` | Control rules, authority matrix, intake-to-canon workflow |
+| `docs/ROADMAP.md` | Prioritized path from accepted architecture to demonstrable enforcement |
 | `registry/engines.yaml` | Machine-readable engine registry — Orca's capability map |
 
 ## Governing control rule
