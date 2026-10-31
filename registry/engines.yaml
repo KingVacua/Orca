@@ -40,7 +40,7 @@ engines:
     outputs: [routing-decisions, handoffs, placement-determinations]
     failure_modes: [workflow-drift, mis-placement]
     repair_path: drift-detection -> re-route-with-logged-correction
-    status: built  # registry validator code exists; CI run provides the recorded test
+    status: tested  # recorded CI run 41176758715 on main, 2026-10-31: 17 tests, matrix 3.10-3.12
     boundary_tier: 2
     canonical_home: https://github.com/KingVacua/Orca
 
