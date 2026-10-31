@@ -23,7 +23,7 @@ Nothing counts until that path passes end-to-end on recorded evidence.
 
 | # | Item | Notes |
 |---|---|---|
-| 1.1 | Turn `registry/engines.yaml` into a validated artifact: schema check, CI test that every engine entry has owner, permissions, failure modes, repair path, status | First code in this repo; gives the CI watch something real to watch |
+| 1.1 | ~~Turn `registry/engines.yaml` into a validated artifact~~ **DONE 2026-10-31** — `orca-registry` package: validator, CLI, 17 tests, CI on push/PR (matrix 3.10–3.12) | First code in this repo; the CI watch covers it |
 | 1.2 | Implement the coordination event envelope as a library (intent, provenance, status, boundary tier, evidence reference) | The seamlessness contract, made concrete |
 | 1.3 | Implement the three-channel model's promotion gate as a check: material crosses to canon only with evidence + coherence + constraint + record | The anti-corruption bridge, made enforceable |
 
