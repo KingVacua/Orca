@@ -1,5 +1,5 @@
 {
-  "recorded_at": "2026-10-31T06:28:16.790831+00:00",
+  "recorded_at": "2026-11-18T15:14:12.051162+00:00",
   "registry": "registry/engines.yaml",
   "registry_version": 1,
   "registry_updated": "2026-10-31",
@@ -9,8 +9,8 @@
     "engine_count": 9,
     "by_status": {
       "accepted-canon": 2,
-      "designed": 3,
-      "tested": 1,
+      "tested": 2,
+      "designed": 2,
       "built": 2,
       "deployed": 1
     },
@@ -33,7 +33,7 @@
     },
     {
       "name": "orca",
-      "status": "designed",
+      "status": "tested",
       "boundary_tier": 2
     },
     {
