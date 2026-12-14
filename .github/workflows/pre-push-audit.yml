@@ -32,7 +32,7 @@ jobs:
         # with "PyYAML is missing", the same way a fresh clone did. PyYAML alone
         # is enough: make test puts src on PYTHONPATH, so the package itself does
         # not need to be installed, and no build folders dirty the tree.
-        run: pip install "PyYAML>=6.0"
+        run: pip install "PyYAML==6.0.4"
 
       - name: Run audit gates
         run: bash hooks/pre-push-audit.sh --check
