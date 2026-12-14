@@ -518,6 +518,10 @@ env:
   MAINTENANCE_TZ: 'America/Chicago'
   SELF_CHECK_STATUS: status/health.json
   SELF_CHECK_STATE: status/heal.json
+  GIT_AUTHOR_NAME: self-check
+  GIT_AUTHOR_EMAIL: self-check@invalid
+  GIT_COMMITTER_NAME: self-check
+  GIT_COMMITTER_EMAIL: self-check@invalid
 
 jobs:
   check:
@@ -555,20 +559,23 @@ jobs:
           exit "$status"
 
       - name: Commit the status file when it changed
+        env:
+          GH_TOKEN: ${{{{ github.token }}}}
         run: |
           set -Eeuo pipefail
-          git add -- "$SELF_CHECK_STATUS" "$SELF_CHECK_STATE"
+          git add -A -- status
           if git diff --cached --quiet; then
             echo "No change to $SELF_CHECK_STATUS."
             exit 0
           fi
-          git -c user.name=self-check -c user.email=self-check@invalid \\
-            commit -q -m "self-check: refresh health status"
-          # The token reaches git through the environment, never argv.
-          export GIT_CONFIG_COUNT=1
-          export GIT_CONFIG_KEY_0="http.https://github.com/.extraheader"
-          export GIT_CONFIG_VALUE_0="AUTHORIZATION: basic $(base64 -w0 <<< "x-access-token:${{{{ github.token }}}}")"
+          git commit -q -m "self-check: refresh health status"
+          # The token reaches git through a local config file, never argv.
+          git config --local http.https://github.com/.extraheader \\
+            "AUTHORIZATION: basic $(printf 'x-access-token:%s' "$GH_TOKEN" | base64 -w0)"
+          # The other job may have pushed first; take its commit before pushing.
+          git pull --rebase --quiet origin main
           git push --quiet origin HEAD:main
+          git config --local --unset http.https://github.com/.extraheader
 
   keepalive:
     name: Monthly keepalive
@@ -584,6 +591,8 @@ jobs:
           persist-credentials: false
 
       - name: Add one line to the keepalive file
+        env:
+          GH_TOKEN: ${{{{ github.token }}}}
         run: |
           set -Eeuo pipefail
           python3 .github/self-check/self_check.py keepalive --path .github/keepalive.md
@@ -592,12 +601,13 @@ jobs:
             exit 0
           fi
           git add -- .github/keepalive.md
-          git -c user.name=self-check -c user.email=self-check@invalid \\
-            commit -q -m "keepalive: monthly touch"
-          export GIT_CONFIG_COUNT=1
-          export GIT_CONFIG_KEY_0="http.https://github.com/.extraheader"
-          export GIT_CONFIG_VALUE_0="AUTHORIZATION: basic $(base64 -w0 <<< "x-access-token:${{{{ github.token }}}}")"
+          git commit -q -m "keepalive: monthly touch"
+          git config --local http.https://github.com/.extraheader \\
+            "AUTHORIZATION: basic $(printf 'x-access-token:%s' "$GH_TOKEN" | base64 -w0)"
+          # The other job may have pushed first; take its commit before pushing.
+          git pull --rebase --quiet origin main
           git push --quiet origin HEAD:main
+          git config --local --unset http.https://github.com/.extraheader
 """
 
 
