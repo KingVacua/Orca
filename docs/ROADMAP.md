@@ -38,7 +38,7 @@ Nothing counts until that path passes end-to-end on recorded evidence.
 
 ## Phase 3 — Prove the milestone
 
-Run the release-candidate path above under SEEL's nine acceptance tests (backend access, spoofing/replay, privilege separation, containment, restart persistence, retention, evidence failure, recovery). Required tests, not reported passes. Record every run in the hash-chained ledger.
+Run the release-candidate path above under SEEL's eight acceptance tests (backend access, spoofing/replay, privilege separation, containment, restart persistence, retention, evidence failure, recovery). Required tests, not reported passes. Record every run in the hash-chained ledger.
 
 ## Standing suggestions
 
