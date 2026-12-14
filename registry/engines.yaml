@@ -6,7 +6,7 @@
 # canon_source links to the record that supports this entry.
 
 version: 1
-updated: 2026-10-31
+updated: 2026-12-14
 
 engines:
   - name: apollyon
@@ -40,7 +40,7 @@ engines:
     outputs: [routing-decisions, handoffs, placement-determinations]
     failure_modes: [workflow-drift, mis-placement]
     repair_path: drift-detection -> re-route-with-logged-correction
-    status: tested  # recorded CI run 41176758715 on main, 2026-10-31: 17 tests, matrix 3.10-3.12
+    status: tested  # local run 2026-12-14 on Python 3.11: 74 tests, all passed
     boundary_tier: 2
     canonical_home: https://github.com/KingVacua/Orca
 
