@@ -7,15 +7,25 @@ name: Apollyon heartbeat
 
 on:
   schedule:
-    - cron: "0 */6 * * *" # every 6 hours, UTC
+    - cron: "13 */6 * * *" # every 6 hours, UTC, off the busy top of the hour
   workflow_dispatch:
 
 permissions:
-  contents: write
+  contents: read
+
+# One run at a time. A second run waits and does not start at the same time,
+# because this job commits to main.
+concurrency:
+  group: heartbeat-${{ github.ref }}
+  cancel-in-progress: false
 
 jobs:
   pulse:
     runs-on: ubuntu-latest
+    timeout-minutes: 10
+    # This job writes one file, so it keeps a write tool and a credential.
+    permissions:
+      contents: write
     steps:
       - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262  # v4.4.0
       - uses: actions/setup-python@a26af69be951a213d495a4c3e4e4022e16d87065  # v5.6.0
