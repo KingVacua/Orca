@@ -29,6 +29,19 @@ def event(kind="task.planned", eid="e1", cause="root", version=0):
       "governance":{"boundary_tier":2,"policy_refs":[],"authorization_ref":None,"cross_context":False},
       "payload":{"acceptance_check_ids":["check"] if ready else [],"next_action":"review; never execute","blockers":[]}}
 
+SRC = Path(__file__).resolve().parents[1] / "src"
+
+
+def child_env():
+    """Give a child process the same import path, installed or not."""
+    env = dict(os.environ)
+    parts = [p for p in env.get("PYTHONPATH", "").split(os.pathsep) if p]
+    if str(SRC) not in parts:
+        parts.insert(0, str(SRC))
+    env["PYTHONPATH"] = os.pathsep.join(parts)
+    return env
+
+
 class StoreTests(unittest.TestCase):
     def setUp(self):
         self.tmp=tempfile.TemporaryDirectory()
@@ -49,7 +62,7 @@ class StoreTests(unittest.TestCase):
     def test_fresh_process(self):
         self.s.accept(event())
         code="from orca_registry.store import SQLiteStore; import sys; s=SQLiteStore(sys.argv[1]); print(s.get_task('t1').state); s.close()"
-        r=subprocess.run([sys.executable,"-c",code,str(self.path)],capture_output=True,text=True,timeout=5)
+        r=subprocess.run([sys.executable,"-c",code,str(self.path)],capture_output=True,text=True,timeout=5,env=child_env())
         self.assertEqual(r.returncode,0,r.stderr); self.assertEqual(r.stdout.strip(),"PLANNED")
     def test_full_review_and_replay(self):
         self.s.accept(self.ready()); self.assertEqual(self.s.verify_projection("t1").state,"REVIEW_READY")
@@ -75,7 +88,7 @@ class StoreTests(unittest.TestCase):
         self.assertIsNone(self.s.get_event("e1"))
     def test_process_death_rolls_back(self):
         code="from orca_registry.store import SQLiteStore; import os,sys,json; s=SQLiteStore(sys.argv[1]); s.db.execute('BEGIN IMMEDIATE'); s._inside=True; s.append_event(json.loads(sys.argv[2])); os._exit(23)"
-        r=subprocess.run([sys.executable,"-c",code,str(self.path),json.dumps(event())],timeout=5)
+        r=subprocess.run([sys.executable,"-c",code,str(self.path),json.dumps(event())],timeout=5,env=child_env())
         self.assertEqual(r.returncode,23)
         self.s.close(); self.s=SQLiteStore(self.path)
         self.assertIsNone(self.s.get_event("e1")); self.assertEqual(self.s.get_task("t1").version,0)
