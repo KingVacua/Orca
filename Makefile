@@ -9,7 +9,12 @@ VENV_PYTHON := .venv/bin/python
 PYTHON ?= $(if $(wildcard $(VENV_PYTHON)),$(VENV_PYTHON),python3)
 PYTHONPATH_SRC := src
 
-.PHONY: test tests preflight validate demo
+.PHONY: test tests setup preflight validate demo
+
+# One-time local setup: the tests and the CLI need PyYAML.
+setup:
+	python3 -m venv .venv
+	.venv/bin/python -m pip install -e .
 
 test: preflight
 	PYTHONPATH=$(PYTHONPATH_SRC) $(PYTHON) -m unittest discover -s tests -v
@@ -23,7 +28,7 @@ tests: test
 preflight:
 	@$(PYTHON) -c "import yaml" 2>/dev/null || { \
 		echo "PyYAML is missing for $(PYTHON)."; \
-		echo "Fix: python3 -m venv .venv && .venv/bin/python -m pip install -e ."; \
+		echo "Fix: make setup   (creates .venv and installs PyYAML)"; \
 		exit 1; }
 
 validate:

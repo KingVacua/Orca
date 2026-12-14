@@ -71,14 +71,21 @@ def checkpoint(task):
 
 def resume(snapshot, current_revision):
     data = json.loads(snapshot)
+    if not isinstance(data, dict):
+        raise ValueError("checkpoint must be a JSON object")
     if data.get("schema") != 1:
         raise ValueError("unsupported checkpoint schema")
+    if not isinstance(data.get("task"), dict):
+        raise ValueError("checkpoint is missing its task record")
     fields = data["task"]
     for key in ("assumptions", "acceptance", "evidence"):
-        if not isinstance(fields[key], list):
+        if not isinstance(fields.get(key), list):
             raise ValueError("invalid checkpoint sequence")
         fields[key] = tuple(fields[key])
-    task = Task(**fields)
+    try:
+        task = Task(**fields)
+    except TypeError as exc:
+        raise ValueError(f"invalid checkpoint record: {exc}") from None
     if task.revision != current_revision:
         return replace(task, state="BLOCKED", blocker="source revision changed")
     return task
