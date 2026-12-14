@@ -24,10 +24,12 @@ jobs:
         with:
           python-version: "3.12"
 
-      - name: Install the package
-        # make test imports PyYAML. Without this step the audit stops at the
-        # test gate with "PyYAML is missing", the same way a fresh clone does.
-        run: pip install .
+      - name: Install test dependencies
+        # make test imports PyYAML. Without it the audit stops at the test gate
+        # with "PyYAML is missing", the same way a fresh clone did. PyYAML alone
+        # is enough: make test puts src on PYTHONPATH, so the package itself does
+        # not need to be installed, and no build folders dirty the tree.
+        run: pip install "PyYAML>=6.0"
 
       - name: Run audit gates
         run: bash hooks/pre-push-audit.sh --check
