@@ -16,9 +16,28 @@ import yaml
 from .validator import validate_registry, summarize
 
 
+class RegistryError(Exception):
+    """The registry file cannot be read or parsed. Message is user-facing."""
+
+
 def _load(path):
-    with open(path, "r", encoding="utf-8") as handle:
-        return yaml.safe_load(handle)
+    """Read the registry, raising RegistryError with one clear line on failure."""
+    try:
+        with open(path, "r", encoding="utf-8") as handle:
+            return yaml.safe_load(handle)
+    except FileNotFoundError:
+        raise RegistryError(f"registry not found: {path}") from None
+    except IsADirectoryError:
+        raise RegistryError(f"registry is a directory, not a file: {path}") from None
+    except PermissionError:
+        raise RegistryError(f"registry is not readable: {path}") from None
+    except OSError as exc:
+        raise RegistryError(f"cannot read {path}: {exc.strerror or exc}") from None
+    except yaml.YAMLError as exc:
+        mark = getattr(exc, "problem_mark", None)
+        where = f" at line {mark.line + 1}, column {mark.column + 1}" if mark else ""
+        problem = getattr(exc, "problem", None) or "invalid YAML"
+        raise RegistryError(f"invalid YAML in {path}{where}: {problem}") from None
 
 
 def _validate_command(argv):
@@ -65,6 +84,12 @@ def _heartbeat_command(argv):
     registry_path, output_path = argv
     data = _load(registry_path)
     errors = validate_registry(data)
+    if not isinstance(data, dict):
+        # Nothing to project: report the shape error instead of crashing.
+        for error in errors:
+            print(f"  - {error}")
+        print(f"heartbeat not written: registry is not a mapping ({registry_path})")
+        return 1
     # YAML may parse dates (e.g. `updated: 2026-10-31`) into date objects;
     # the snapshot is JSON, so coerce them to ISO strings.
     registry_updated = data.get("updated")
@@ -113,7 +138,11 @@ def main(argv=None):
             "{validate|summary|heartbeat} <registry.yaml> [output.json]"
         )
         return 2
-    return _COMMANDS[argv[0]](argv[1:])
+    try:
+        return _COMMANDS[argv[0]](argv[1:])
+    except RegistryError as exc:
+        print(f"error: {exc}")
+        return 1
 
 
 if __name__ == "__main__":
