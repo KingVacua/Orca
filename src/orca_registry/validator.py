@@ -14,6 +14,11 @@ refuses claims that are not structurally supported. It does not (and cannot)
 verify evidence references — that remains the promotion gate's job.
 """
 
+import re
+
+SLUG_PATTERN = r"^[a-z0-9][a-z0-9-]*$"
+_SLUG_RE = re.compile(SLUG_PATTERN)
+
 STATUS_TAXONOMY = (
     "requested",      # asked for; nothing more
     "designed",       # accepted design; not built
@@ -43,9 +48,12 @@ REQUIRED_TOP_LEVEL = ("version", "updated", "engines")
 
 LIST_FIELDS = ("permissions", "inputs", "outputs", "failure_modes")
 
+STRING_FIELDS = ("role", "question", "repair_path")
+
 
 def _is_slug(value):
-    return isinstance(value, str) and value == value.strip() and " " not in value
+    """A name is a slug: lowercase letters, digits and inner hyphens only."""
+    return isinstance(value, str) and _SLUG_RE.match(value) is not None
 
 
 def validate_registry(data):
@@ -91,7 +99,10 @@ def validate_registry(data):
             continue
 
         if not _is_slug(name):
-            errors.append(f"{label}: name must be a lowercase-style slug without spaces")
+            errors.append(
+                f"{label}: name must be a slug matching {SLUG_PATTERN} "
+                "(lowercase letters, digits and hyphens)"
+            )
         if name in seen_names:
             errors.append(f"{label}: duplicate engine name")
         seen_names.add(name)
@@ -104,8 +115,16 @@ def validate_registry(data):
             )
 
         tier = engine.get("boundary_tier")
-        if tier is not None and tier not in BOUNDARY_TIERS:
+        # type() check: True == 1 and 1.0 == 1 in Python, but neither is a tier.
+        if tier is not None and (type(tier) is not int or tier not in BOUNDARY_TIERS):
             errors.append(f"{label}: boundary_tier must be one of {BOUNDARY_TIERS}")
+
+        for field in STRING_FIELDS:
+            value = engine.get(field)
+            if value is None:
+                continue
+            if not isinstance(value, str) or not value.strip():
+                errors.append(f"{label}: {field} must be a non-empty string")
 
         for field in LIST_FIELDS:
             value = engine.get(field)
@@ -131,18 +150,30 @@ def validate_registry(data):
 
 
 def summarize(data):
-    """Return a compact status summary of the registry."""
-    engines = data.get("engines", [])
+    """Return a compact status summary of the registry.
+
+    Never raises. A corrupt registry still gets a summary, so the CLI can
+    print validation errors instead of a Python traceback.
+    """
+    engines = data.get("engines") if isinstance(data, dict) else None
+    if not isinstance(engines, list):
+        engines = []
+    entries = [engine for engine in engines if isinstance(engine, dict)]
     by_status = {}
-    for engine in engines:
+    for engine in entries:
         status = engine.get("status", "unknown")
+        if not isinstance(status, str):
+            status = "unknown"
         by_status[status] = by_status.get(status, 0) + 1
     return {
         "engine_count": len(engines),
         "by_status": by_status,
         "by_boundary_tier": {
             str(tier): sum(
-                1 for e in engines if e.get("boundary_tier") == tier
+                1
+                for e in entries
+                if type(e.get("boundary_tier")) is int
+                and e.get("boundary_tier") == tier
             )
             for tier in BOUNDARY_TIERS
         },
