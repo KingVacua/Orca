@@ -64,7 +64,7 @@ engines:
     outputs: [enforcement-decisions, forensic-evidence-retention]
     failure_modes: [self-release, silent-policy-relaxation]
     repair_path: controlled-recovery
-    status: designed  # v0.5 accepted; host/OS unselected; eight acceptance tests required (ROADMAP Phase 3), not passed
+    status: designed  # v0.5 accepted; host/OS unselected; eight acceptance tests required (docs/SEEL-ACCEPTANCE-TESTS.md), none run
     boundary_tier: 0
     blockers: [runtime-host-and-os-selection, authenticated-identities, independent-enforcement, protected-ledger, end-to-end-containment-tests]
 
