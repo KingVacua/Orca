@@ -12,7 +12,8 @@ name: self-check
 
 on:
   schedule:
-    - cron: '9,24,39,54 * * * *'
+    # 9-54/15 fires at :09, :24, :39 and :54 — the same times as before.
+    - cron: '9-54/15 * * * *'
     - cron: '7 4 1 * *'
   workflow_dispatch:
 
@@ -37,7 +38,7 @@ env:
 jobs:
   check:
     name: Self-check and heal
-    if: github.event.schedule == '9,24,39,54 * * * *' || github.event_name == 'workflow_dispatch'
+    if: github.event.schedule == '9-54/15 * * * *' || github.event_name == 'workflow_dispatch'
     runs-on: ubuntu-latest
     timeout-minutes: 10
     # Both jobs push to main. This group makes them take turns, so one push
