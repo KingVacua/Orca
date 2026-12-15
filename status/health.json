@@ -15,21 +15,9 @@
         "conclusion": "in_progress",
         "started_at": "2026-12-15T00:06:29Z"
       },
-      "late": [
-        {
-          "workflow": "Quiet probe",
-          "file": "quiet-probe.yml",
-          "last": null,
-          "reason": "no run on main"
-        }
-      ],
+      "late": [],
       "failed": [],
-      "healed": [
-        {
-          "workflow": "Quiet probe",
-          "action": "dispatch"
-        }
-      ],
+      "healed": [],
       "skipped": [],
       "checked_at": "2026-12-15T00:06:45Z",
       "window_local": "02:00-03:00",
