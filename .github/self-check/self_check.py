@@ -501,8 +501,17 @@ name: self-check
 
 on:
   schedule:
+    # 9-54/15 fires at :09, :24, :39 and :54 — the same times as before.
     - cron: '{cron}'
     - cron: '{keepalive_cron}'
+  # The cron ticks above are not arriving (see the PR), so a push to main also
+  # heals. status/ is ignored so this workflow's own status commit cannot start
+  # another run.
+  push:
+    branches: [main]
+    paths-ignore:
+      - 'status/**'
+      - '.github/keepalive.md'
   workflow_dispatch:
 
 permissions:
@@ -526,7 +535,7 @@ env:
 jobs:
   check:
     name: Self-check and heal
-    if: github.event.schedule == '{cron}' || github.event_name == 'workflow_dispatch'
+    if: github.event.schedule == '{cron}' || github.event_name == 'workflow_dispatch' || github.event_name == 'push'
     runs-on: ubuntu-latest
     timeout-minutes: 10
     # Both jobs push to main. This group makes them take turns, so one push
@@ -535,7 +544,7 @@ jobs:
       group: self-check-push
       cancel-in-progress: false
     steps:
-      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683  # v4.2.2
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1  # v7.0.1
         with:
           persist-credentials: false
 
@@ -586,7 +595,7 @@ jobs:
       group: self-check-push
       cancel-in-progress: false
     steps:
-      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683  # v4.2.2
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1  # v7.0.1
         with:
           persist-credentials: false
 
