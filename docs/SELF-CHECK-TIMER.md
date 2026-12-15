@@ -64,5 +64,5 @@ token never reaches a runner.
    ```
 
 3. GitHub cannot report the timer's own failures. If the timer stops, dispatch
-   runs stop with no error on this side, so check the timer's run history when a
-   quiet day shows no hun. The log line stays flat for a day = the timer is down.
+   runs stop and nothing on this side shows an error. Check the timer's history
+   when a day passes with no dispatch run.
