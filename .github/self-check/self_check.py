@@ -182,8 +182,6 @@ def scheduled_workflows(root, now):
             continue
         match = NAME_LINE.search(text)
         name = match.group(1).strip().strip("'\"") if match else filename
-        if not name:
-            name = filename
         for cron in crons_of(text):
             out.append({
                 "name": name,
