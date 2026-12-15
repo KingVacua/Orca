@@ -13,10 +13,11 @@ on:
 permissions:
   contents: read
 
-# One run at a time. A second run waits and does not start at the same time,
-# because this job commits to main.
+# One run at a time, in the same group as the other writer to main
+# (self-check). A second run waits and does not start at the same time, so
+# the two commits to main never race.
 concurrency:
-  group: heartbeat-${{ github.ref }}
+  group: status-writers-main
   cancel-in-progress: false
 
 jobs:
@@ -37,12 +38,34 @@ jobs:
         run: orca-registry heartbeat registry/engines.yaml status/heartbeat.json
       - name: Commit refreshed snapshot
         run: |
+          set -Eeuo pipefail
           if git diff --quiet; then
             echo "No change — registry stable."
-          else
-            git config user.name "KingVacua"
-            git config user.email "331126179+KingVacua@users.noreply.github.com"
-            git add status/heartbeat.json
-            git commit -m "heartbeat: refresh status snapshot [skip ci]"
-            git push
+            exit 0
           fi
+          git config user.name "KingVacua"
+          git config user.email "331126179+KingVacua@users.noreply.github.com"
+          git add status/heartbeat.json
+          git commit -m "heartbeat: refresh status snapshot [skip ci]"
+          if git push; then
+            echo "Snapshot pushed."
+            exit 0
+          fi
+          # Main moved while this job ran. Re-sync with main, keep this run's
+          # snapshot, and try once more.
+          echo "Push rejected; re-syncing with origin/main and retrying once."
+          cp status/heartbeat.json "$RUNNER_TEMP/heartbeat.json"
+          git fetch --quiet origin main
+          git reset --hard --quiet origin/main
+          cp "$RUNNER_TEMP/heartbeat.json" status/heartbeat.json
+          git add status/heartbeat.json
+          if git diff --cached --quiet; then
+            echo "The snapshot on main is already current."
+            exit 0
+          fi
+          git commit -m "heartbeat: refresh status snapshot [skip ci]"
+          if ! git push; then
+            echo "::error title=Snapshot not written::The heartbeat snapshot could not be pushed to main after one retry."
+            exit 1
+          fi
+          echo "Snapshot pushed on the second try."
