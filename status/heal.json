@@ -1,7 +1,5 @@
 {
-  "dispatches": {
-    "KingVacua/Orca|Quiet probe|2026-12-15": "2026-12-15T00:06:45Z"
-  },
+  "dispatches": {},
   "reruns": {
     "KingVacua/Orca|proof-fail|49399424559": "2026-12-14T21:47:59Z"
   }
