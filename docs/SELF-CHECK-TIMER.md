@@ -1,8 +1,22 @@
-# Self-check timer, outside GitHub
+# Self-check timer, outside GitHub (optional)
 
-GitHub stopped sending this repository's `schedule` events on 2026-12-14, so
-`self-check.yml` heals on a push to `main` and on a dispatch from an outside
-timer. This page is the timer's settings sheet.
+The self-check workflow now heals missed schedules by itself. On a scheduled
+run, `.github/self-check/heal_missed_schedules.py` lists this repository's
+scheduled workflows and reads the newest completed run of each with the job's
+own `GITHUB_TOKEN`. When a run is older than twice its cron period, the step
+dispatches that workflow with `workflow_dispatch` and prints one plain line with
+the workflow, its age and that it was dispatched.
+
+This is the first line of defence. It needs no outside timer, no new secret and
+no other repository. It never dispatches the self-check workflow it is running
+in, never dispatches a workflow more than once per run, and keeps a 60-minute
+cooldown in `status/heal.json` so a delayed scheduler cannot cause a storm. If
+the token cannot dispatch, it prints one line and still exits 0.
+
+The outside timer below is now optional. Use it only as a last resort when
+GitHub stops sending `schedule` events to `self-check.yml` itself, because then
+the self-heal has no tick to run on. P26 in `pre-push-audit` still checks every
+scheduled workflow nightly and names a stale workflow with its age.
 
 ## The request the timer sends
 
@@ -38,8 +52,10 @@ The minutes `:04`, `:19`, `:34`, `:49` keep the timer off the minutes used by th
 
 ## The token
 
-This repository needs **no new secret**. The token stays in the timer service as
-the job's `Authorization` header. Name it `ORCA_DISPATCH_TOKEN` there.
+This repository needs **no new secret**. The self-heal uses the workflow's own
+`github.token` with `actions: write` on the `check` job only. If you enable the
+optional timer, keep its token in the timer service as the job's
+`Authorization` header. Name it `ORCA_DISPATCH_TOKEN` there.
 
 Make a **fine-grained personal access token** on the `KingVacua` account:
 
@@ -55,12 +71,10 @@ token never reaches a runner.
 
 1. `GET /repos/KingVacua/Orca/actions/workflows/self-check.yml/runs` shows a run
    with `event: workflow_dispatch` within 15 minutes of the first tick.
-2. The job log prints:
+2. The job log prints a line for a stale workflow:
 
    ```
-   ## Self-check KingVacua/Orca
-   - Scheduled workflows: 3
-   - Failed: N, late: N, heals this run: N
+   heal: <workflow> is <age> minutes old; dispatched.
    ```
 
 3. GitHub cannot report the timer's own failures. If the timer stops, dispatch
