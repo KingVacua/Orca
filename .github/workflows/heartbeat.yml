@@ -9,7 +9,7 @@ name: Apollyon heartbeat
 
 on:
   schedule:
-    - cron: "13 0-23/6 * * *" # every 6 hours, UTC, off the busy top of the hour
+    - cron: "13 */6 * * *" # every 6 hours, UTC, off the busy top of the hour
   workflow_dispatch:
 
 permissions:
