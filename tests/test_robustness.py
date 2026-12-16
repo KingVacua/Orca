@@ -66,7 +66,7 @@ class RobustnessTests(unittest.TestCase):
         self.assertEqual(snapshot["engines"], [])
 
     def test_heartbeat_handles_non_mapping_engine_entry(self):
-        with tempfile.TemporavyDirectory() as tmp:
+        with tempfile.TemporaryDirectory() as tmp:
             path = os.path.join(tmp, "bad.yaml")
             with open(path, "w") as handle:
                 handle.write(
