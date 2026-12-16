@@ -14,7 +14,7 @@ name: self-check
 
 on:
   schedule:
-    - cron: '9-54/15 * * * *'
+    - cron: '9,24,39,54 * * * *'
     - cron: '7 4 1 * *'
   workflow_dispatch:
 
@@ -40,7 +40,7 @@ jobs:
     permissions:
       actions: write    # re-run, enable and dispatch this repository's own workflows
       contents: write   # commit status/health.json
-    if: github.event.schedule == '9-54/15 * * * *' || github.event_name == 'workflow_dispatch'
+    if: github.event.schedule == '9,24,39,54 * * * *' || github.event_name == 'workflow_dispatch'
     runs-on: ubuntu-latest
     timeout-minutes: 10
     # Both jobs push to main. This group is shared with the uptime heartbeat
