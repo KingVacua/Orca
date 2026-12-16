@@ -29,6 +29,8 @@ jobs:
       contents: write
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1  # v7.0.1
+        with:
+          persist-credentials: false
       - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0  # v7.1.0
         with:
           python-version: "3.12"
@@ -37,8 +39,18 @@ jobs:
       - name: Validate registry and write heartbeat
         run: orca-registry heartbeat registry/engines.yaml status/heartbeat.json
       - name: Commit refreshed snapshot
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
         run: |
           set -Eeuo pipefail
+          if [ -z "${GH_TOKEN:-}" ]; then
+            echo "::error title=Missing token::The GITHUB_TOKEN secret is missing; the heartbeat snapshot was not pushed."
+            exit 1
+          fi
+          auth="x-access-token:${GH_TOKEN}"
+          export GIT_CONFIG_COUNT=1
+          export GIT_CONFIG_KEY_0="http.https://github.com/.extraheader"
+          export GIT_CONFIG_VALUE_0="AUTHORIZATION: basic $(printf '%s' "$auth" | base64 -w0)"
           if git diff --quiet; then
             echo "No change — registry stable."
             exit 0
