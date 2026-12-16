@@ -1,3 +1,5 @@
+# Purpose: Run the Apollyon heartbeat on a schedule.
+# State: live
 name: Apollyon heartbeat
 
 # Apollyon's pulse while the system is being built: a scheduled validation of
