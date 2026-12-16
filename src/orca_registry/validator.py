@@ -103,9 +103,10 @@ def validate_registry(data):
                 f"{label}: name must be a slug matching {SLUG_PATTERN} "
                 "(lowercase letters, digits and hyphens)"
             )
-        if name in seen_names:
-            errors.append(f"{label}: duplicate engine name")
-        seen_names.add(name)
+        if isinstance(name, str):
+            if name in seen_names:
+                errors.append(f"{label}: duplicate engine name")
+            seen_names.add(name)
 
         status = engine.get("status")
         if status is not None and status not in STATUS_TAXONOMY:

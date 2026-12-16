@@ -95,6 +95,9 @@ def _heartbeat_command(argv):
     registry_updated = data.get("updated")
     if hasattr(registry_updated, "isoformat"):
         registry_updated = registry_updated.isoformat()
+    engines = data.get("engines")
+    if not isinstance(engines, list):
+        engines = []
     snapshot = {
         "recorded_at": _datetime.datetime.now(
             _datetime.timezone.utc
@@ -111,7 +114,8 @@ def _heartbeat_command(argv):
                 "status": engine.get("status"),
                 "boundary_tier": engine.get("boundary_tier"),
             }
-            for engine in data.get("engines", [])
+            for engine in engines
+            if isinstance(engine, dict)
         ],
     }
     parent = os.path.dirname(os.path.abspath(output_path))
