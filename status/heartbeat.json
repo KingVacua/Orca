@@ -1,70 +1,70 @@
 {
-  "recorded_at": "2026-12-18T12:33:56.907060+00:00",
-  "registry": "registry/engines.yaml",
-  "registry_version": 1,
-  "registry_updated": "2026-12-14",
-  "validation": "pass",
-  "validation_errors": [],
-  "summary": {
-    "engine_count": 9,
-    "by_status": {
-      "accepted-canon": 2,
-      "tested": 2,
-      "designed": 2,
-      "built": 2,
-      "deployed": 1
+  "engines": [
+    {
+      "boundary_tier": 0,
+      "name": "apollyon",
+      "status": "accepted-canon"
     },
+    {
+      "boundary_tier": 0,
+      "name": "ap-con",
+      "status": "accepted-canon"
+    },
+    {
+      "boundary_tier": 2,
+      "name": "orca",
+      "status": "tested"
+    },
+    {
+      "boundary_tier": 0,
+      "name": "antithesis",
+      "status": "designed"
+    },
+    {
+      "boundary_tier": 0,
+      "name": "seel",
+      "status": "designed"
+    },
+    {
+      "boundary_tier": 1,
+      "name": "qcore",
+      "status": "tested"
+    },
+    {
+      "boundary_tier": 0,
+      "name": "vault",
+      "status": "built"
+    },
+    {
+      "boundary_tier": 1,
+      "name": "apollyoncore",
+      "status": "built"
+    },
+    {
+      "boundary_tier": 1,
+      "name": "book-vacua-bridge",
+      "status": "deployed"
+    }
+  ],
+  "recorded_at": "2026-12-18T21:54:09.402983+00:00",
+  "registry": "registry/engines.yaml",
+  "registry_updated": "2026-12-14",
+  "registry_version": 1,
+  "summary": {
     "by_boundary_tier": {
       "0": 5,
       "1": 3,
       "2": 1
-    }
+    },
+    "by_status": {
+      "accepted-canon": 2,
+      "built": 2,
+      "deployed": 1,
+      "designed": 2,
+      "tested": 2
+    },
+    "engine_count": 9
   },
-  "engines": [
-    {
-      "name": "apollyon",
-      "status": "accepted-canon",
-      "boundary_tier": 0
-    },
-    {
-      "name": "ap-con",
-      "status": "accepted-canon",
-      "boundary_tier": 0
-    },
-    {
-      "name": "orca",
-      "status": "tested",
-      "boundary_tier": 2
-    },
-    {
-      "name": "antithesis",
-      "status": "designed",
-      "boundary_tier": 0
-    },
-    {
-      "name": "seel",
-      "status": "designed",
-      "boundary_tier": 0
-    },
-    {
-      "name": "qcore",
-      "status": "tested",
-      "boundary_tier": 1
-    },
-    {
-      "name": "vault",
-      "status": "built",
-      "boundary_tier": 0
-    },
-    {
-      "name": "apollyoncore",
-      "status": "built",
-      "boundary_tier": 1
-    },
-    {
-      "name": "book-vacua-bridge",
-      "status": "deployed",
-      "boundary_tier": 1
-    }
-  ]
+  "validation": "pass",
+  "validation_errors": []
 }
