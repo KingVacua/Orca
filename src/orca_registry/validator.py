@@ -14,6 +14,7 @@ refuses claims that are not structurally supported. It does not (and cannot)
 verify evidence references — that remains the promotion gate's job.
 """
 
+from datetime import date, datetime
 import re
 
 SLUG_PATTERN = r"^[a-z0-9][a-z0-9-]*$"
@@ -46,6 +47,11 @@ REQUIRED_ENGINE_FIELDS = (
 
 REQUIRED_TOP_LEVEL = ("version", "updated", "engines")
 
+OPTIONAL_ENGINE_FIELDS = ("canonical_home", "related", "blockers", "note")
+
+ALLOWED_TOP_LEVEL = frozenset(REQUIRED_TOP_LEVEL)
+ALLOWED_ENGINE_FIELDS = frozenset(REQUIRED_ENGINE_FIELDS + OPTIONAL_ENGINE_FIELDS)
+
 LIST_FIELDS = ("permissions", "inputs", "outputs", "failure_modes")
 
 STRING_FIELDS = ("role", "question", "repair_path")
@@ -74,6 +80,20 @@ def validate_registry(data):
     for field in REQUIRED_TOP_LEVEL:
         if field not in data:
             errors.append(f"missing required top-level field: {field}")
+    for field in data:
+        if field not in ALLOWED_TOP_LEVEL:
+            errors.append(f"unknown top-level field: {field!r}")
+
+    version = data.get("version")
+    if "version" in data and (type(version) is not int or version < 1):
+        errors.append("version must be a positive integer")
+
+    updated = data.get("updated")
+    if "updated" in data:
+        if not isinstance(updated, (date, datetime)) and (
+            not isinstance(updated, str) or not updated.strip()
+        ):
+            errors.append("updated must be a non-empty date string")
 
     engines = data.get("engines")
     if not isinstance(engines, list) or not engines:
@@ -91,25 +111,29 @@ def validate_registry(data):
         if name is not None:
             label = f"engine '{name}'"
 
+        for field in engine:
+            if field not in ALLOWED_ENGINE_FIELDS:
+                errors.append(f"{label}: unknown field: {field!r}")
+
         for field in REQUIRED_ENGINE_FIELDS:
             if field not in engine:
                 errors.append(f"{label}: missing required field: {field}")
 
-        if name is None:
-            continue
-
-        if not _is_slug(name):
-            errors.append(
-                f"{label}: name must be a slug matching {SLUG_PATTERN} "
-                "(lowercase letters, digits and hyphens)"
-            )
-        if isinstance(name, str):
-            if name in seen_names:
-                errors.append(f"{label}: duplicate engine name")
-            seen_names.add(name)
+        if "name" in engine:
+            if not _is_slug(name):
+                errors.append(
+                    f"{label}: name must be a slug matching {SLUG_PATTERN} "
+                    "(lowercase letters, digits and hyphens)"
+                )
+            elif isinstance(name, str):
+                if name in seen_names:
+                    errors.append(f"{label}: duplicate engine name")
+                seen_names.add(name)
 
         status = engine.get("status")
-        if status is not None and status not in STATUS_TAXONOMY:
+        if "status" in engine and (
+            not isinstance(status, str) or status not in STATUS_TAXONOMY
+        ):
             errors.append(
                 f"{label}: status '{status}' is not in the taxonomy "
                 f"({', '.join(STATUS_TAXONOMY)})"
@@ -117,27 +141,44 @@ def validate_registry(data):
 
         tier = engine.get("boundary_tier")
         # type() check: True == 1 and 1.0 == 1 in Python, but neither is a tier.
-        if tier is not None and (type(tier) is not int or tier not in BOUNDARY_TIERS):
+        if "boundary_tier" in engine and (
+            type(tier) is not int or tier not in BOUNDARY_TIERS
+        ):
             errors.append(f"{label}: boundary_tier must be one of {BOUNDARY_TIERS}")
 
         for field in STRING_FIELDS:
-            value = engine.get(field)
-            if value is None:
+            if field not in engine:
                 continue
+            value = engine.get(field)
             if not isinstance(value, str) or not value.strip():
                 errors.append(f"{label}: {field} must be a non-empty string")
 
         for field in LIST_FIELDS:
-            value = engine.get(field)
-            if value is None:
+            if field not in engine:
                 continue
+            value = engine.get(field)
             if not isinstance(value, list) or not value:
                 errors.append(f"{label}: {field} must be a non-empty list")
             elif not all(isinstance(item, str) and item for item in value):
                 errors.append(f"{label}: {field} must contain only non-empty strings")
 
-        home = engine.get("canonical_home")
-        if home is not None:
+        for field in ("related", "note"):
+            if field in engine:
+                value = engine.get(field)
+                if not isinstance(value, str) or not value.strip():
+                    errors.append(f"{label}: {field} must be a non-empty string")
+
+        if "blockers" in engine:
+            value = engine.get("blockers")
+            if not isinstance(value, list) or not all(
+                isinstance(item, str) and item for item in value
+            ):
+                errors.append(
+                    f"{label}: blockers must be a list of non-empty strings"
+                )
+
+        if "canonical_home" in engine:
+            home = engine.get("canonical_home")
             if not (
                 isinstance(home, str)
                 and home.startswith("https://github.com/KingVacua/")
@@ -168,7 +209,7 @@ def summarize(data):
         by_status[status] = by_status.get(status, 0) + 1
     return {
         "engine_count": len(engines),
-        "by_status": by_status,
+        "by_status": dict(sorted(by_status.items())),
         "by_boundary_tier": {
             str(tier): sum(
                 1

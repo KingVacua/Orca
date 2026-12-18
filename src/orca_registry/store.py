@@ -9,7 +9,7 @@ import re
 import sqlite3
 import stat
 from .events import (TaskProjection, EvidenceRecord, EnvelopeError, EventConflict,
-                     accept_event, validate_envelope, require, text)
+                     accept_event, validate_envelope, require, text, safe_key)
 
 SCHEMA_VERSION = 1
 
@@ -21,7 +21,9 @@ def encode(value):
 
 class SQLiteStore:
     def __init__(self, path, *, create=False, timeout=2.0):
-        self.path=Path(path).absolute()
+        raw=Path(path)
+        require(".." not in raw.parts, "path traversal forbidden")
+        self.path=raw.absolute()
         self._inside=False
         self._pending={}
         self.db=None
@@ -94,6 +96,7 @@ class SQLiteStore:
 
     def create_task(self, task_id, context_id, revision, correlation_id, root_event_id):
         require(all(text(x) for x in (task_id,context_id,correlation_id,root_event_id)), "task identity required")
+        require(all(safe_key(x) for x in (task_id,context_id,correlation_id,root_event_id)), "safe task identity required")
         require(isinstance(revision,str) and re.fullmatch("[0-9a-f]{40}",revision) is not None,"pinned revision required")
         task=TaskProjection(task_id,context_id,revision,"DRAFT",0)
         # Store-owned bootstrap record; not a claim that full task.created envelopes are supported.
@@ -109,16 +112,19 @@ class SQLiteStore:
         return task
 
     def get_task(self, task_id):
+        require(safe_key(task_id), "invalid task key")
         r=self.db.execute("SELECT * FROM tasks WHERE task_id=?",(task_id,)).fetchone()
         if r is None:
             raise KeyError(task_id)
         return TaskProjection(**dict(r))
 
     def get_event(self, event_id):
+        require(safe_key(event_id), "invalid event key")
         r=self.db.execute("SELECT body FROM events WHERE event_id=?",(event_id,)).fetchone()
         return None if r is None else json.loads(r[0])
 
     def get_evidence(self, evidence_id):
+        require(safe_key(evidence_id), "invalid evidence key")
         r=self.db.execute("SELECT body FROM evidence WHERE evidence_id=?",(evidence_id,)).fetchone()
         if r is None:
             return None
@@ -127,7 +133,8 @@ class SQLiteStore:
 
     def register_evidence(self, record):
         require(isinstance(record,EvidenceRecord),"evidence record required")
-        require(text(record.evidence_id) and record.basis == "caller_reported", "only caller-reported evidence intake implemented")
+        require(text(record.evidence_id) and safe_key(record.evidence_id) and record.basis == "caller_reported", "only caller-reported evidence intake implemented")
+        require(safe_key(record.task_id) and safe_key(record.context_id), "safe evidence scope required")
         require(record.outcome in ("pass","fail","unknown"), "invalid outcome")
         require(isinstance(record.check_ids,tuple) and bool(record.check_ids) and all(text(x) for x in record.check_ids), "checks required")
         with self.transaction():
@@ -170,6 +177,7 @@ class SQLiteStore:
         del self._pending[task.task_id]
 
     def history(self, task_id):
+        require(safe_key(task_id), "invalid task key")
         return [{"sequence":r["seq"],"received_at":r["received_at"],"event":json.loads(r["body"])}
                 for r in self.db.execute("SELECT * FROM events WHERE task_id=? ORDER BY seq",(task_id,))]
 

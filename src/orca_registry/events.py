@@ -46,6 +46,15 @@ def require(ok, message):
 def text(value):
     return isinstance(value, str) and bool(value.strip())
 
+def safe_key(value):
+    if not text(value) or value in (".", ".."):
+        return False
+    if value.startswith(("/", "\\")):
+        return False
+    if len(value) >= 3 and value[1] == ":" and value[2] in ("/", "\\"):
+        return False
+    return ".." not in re.split(r"[\\/]", value)
+
 def fields(value, names):
     require(isinstance(value, dict) and set(value) == set(names.split()), "missing/unknown fields")
 
@@ -64,6 +73,7 @@ def validate_envelope(e):
     require(e["schema"] == "orca.coordination-event" and e["schema_version"] == "0.1.0", "unsupported schema")
     for k in ("event_id", "event_type", "context_id", "task_id", "correlation_id", "causation_id"):
         require(text(e[k]), "missing " + k)
+        require(safe_key(e[k]), "invalid " + k)
     require(e["event_type"] in TRANSITIONS, "unsupported event type")
     require(e["event_id"] != e["causation_id"], "self causation")
     p=e["producer"]; fields(p, "component component_version actor_id identity_status")
