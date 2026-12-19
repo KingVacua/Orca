@@ -53,13 +53,96 @@ ALLOWED_TOP_LEVEL = frozenset(REQUIRED_TOP_LEVEL)
 ALLOWED_ENGINE_FIELDS = frozenset(REQUIRED_ENGINE_FIELDS + OPTIONAL_ENGINE_FIELDS)
 
 LIST_FIELDS = ("permissions", "inputs", "outputs", "failure_modes")
-
 STRING_FIELDS = ("role", "question", "repair_path")
+
+# Bounded input: refuse oversized records before looping over them.
+MAX_ENGINES = 1000
+MAX_FIELD_CHARS = 4096
+MAX_NAME_CHARS = 128
+MAX_LIST_ITEMS = 128
+
+_SAFE_FIELD_RE = re.compile(r"[A-Za-z_][A-Za-z0-9_-]{0,31}\Z")
+_CANONICAL_HOME_RE = re.compile(
+    r"https://github\.com/KingVacua/[A-Za-z0-9._-]+/?\Z"
+)
+_SECRET_PREFIXES = (
+    "ghp_",
+    "gho_",
+    "ghu_",
+    "ghs_",
+    "ghr_",
+    "github_pat_",
+    "sk-",
+    "xox",
+    "akia",
+)
 
 
 def _is_slug(value):
     """A name is a slug: lowercase letters, digits and inner hyphens only."""
-    return isinstance(value, str) and _SLUG_RE.match(value) is not None
+    return isinstance(value, str) and _SLUG_RE.fullmatch(value) is not None
+
+
+def _safe_field_name(value):
+    """Return a short identifier safe to echo; never raw hostile text."""
+    if (
+        isinstance(value, str)
+        and _SAFE_FIELD_RE.fullmatch(value) is not None
+        and not value.lower().startswith(_SECRET_PREFIXES)
+    ):
+        return value
+    return "<unsafe>"
+
+
+def _safe_related(value):
+    """Echo only a short slug-like related name; refuse hostile raw text."""
+    if (
+        isinstance(value, str)
+        and _SLUG_RE.fullmatch(value) is not None
+        and len(value) <= MAX_NAME_CHARS
+    ):
+        return value
+    return None
+
+
+def _label(name, index):
+    """Engine label for messages. Invalid names are never echoed raw."""
+    if isinstance(name, str) and len(name) <= MAX_NAME_CHARS and _is_slug(name):
+        return f"engine {name}"
+    return f"engine #{index + 1}"
+
+
+def _valid_updated(value):
+    if isinstance(value, (date, datetime)):
+        return True
+    if not isinstance(value, str):
+        return False
+    text = value.strip()
+    if not text or len(text) > 64:
+        return False
+    try:
+        datetime.fromisoformat(text.replace("Z", "+00:00"))
+    except ValueError:
+        return False
+    return True
+
+
+def _list_error(label, field, value):
+    if not isinstance(value, list) or not value:
+        return f"{label}: {field} must be a non-empty list"
+    if len(value) > MAX_LIST_ITEMS:
+        return (
+            f"{label}: {field} must contain at most {MAX_LIST_ITEMS} items"
+        )
+    for item in value:
+        if not isinstance(item, str) or not item:
+            return f"{label}: {field} must contain only non-empty strings"
+        if len(item) > MAX_FIELD_CHARS:
+            return (
+                f"{label}: {field} item is too long "
+                f"(limit {MAX_FIELD_CHARS} characters)"
+            )
+    return None
 
 
 def validate_registry(data):
@@ -71,6 +154,8 @@ def validate_registry(data):
     - boundary legality: tier must be 0, 1, or 2
     - identity: names are unique slugs
     - provenance: canonical_home, when present, must be a KingVacua GitHub URL
+    - references: related, when present, must name an existing engine
+    - bounds: entry count, list lengths and field lengths are capped
     """
     errors = []
 
@@ -82,25 +167,31 @@ def validate_registry(data):
             errors.append(f"missing required top-level field: {field}")
     for field in data:
         if field not in ALLOWED_TOP_LEVEL:
-            errors.append(f"unknown top-level field: {field!r}")
+            errors.append(
+                f"unknown top-level field: {_safe_field_name(field)}"
+            )
 
     version = data.get("version")
     if "version" in data and (type(version) is not int or version < 1):
         errors.append("version must be a positive integer")
 
     updated = data.get("updated")
-    if "updated" in data:
-        if not isinstance(updated, (date, datetime)) and (
-            not isinstance(updated, str) or not updated.strip()
-        ):
-            errors.append("updated must be a non-empty date string")
+    if "updated" in data and not _valid_updated(updated):
+        errors.append("updated must be an ISO date or timestamp string")
 
     engines = data.get("engines")
     if not isinstance(engines, list) or not engines:
         errors.append("engines must be a non-empty list")
         return errors
+    if len(engines) > MAX_ENGINES:
+        errors.append(
+            f"engines must contain at most {MAX_ENGINES} entries "
+            f"(got {len(engines)})"
+        )
+        return errors
 
     seen_names = set()
+    related_refs = []
     for i, engine in enumerate(engines):
         label = f"engine #{i + 1}"
         if not isinstance(engine, dict):
@@ -108,34 +199,41 @@ def validate_registry(data):
             continue
 
         name = engine.get("name")
-        if name is not None:
-            label = f"engine '{name}'"
+        label = _label(name, i)
 
         for field in engine:
             if field not in ALLOWED_ENGINE_FIELDS:
-                errors.append(f"{label}: unknown field: {field!r}")
+                errors.append(
+                    f"{label}: unknown field: {_safe_field_name(field)}"
+                )
 
         for field in REQUIRED_ENGINE_FIELDS:
             if field not in engine:
                 errors.append(f"{label}: missing required field: {field}")
 
         if "name" in engine:
-            if not _is_slug(name):
+            if isinstance(name, str) and len(name) > MAX_NAME_CHARS:
+                errors.append(
+                    f"{label}: name is too long "
+                    f"(limit {MAX_NAME_CHARS} characters)"
+                )
+            elif not _is_slug(name):
                 errors.append(
                     f"{label}: name must be a slug matching {SLUG_PATTERN} "
                     "(lowercase letters, digits and hyphens)"
                 )
-            elif isinstance(name, str):
+            else:
                 if name in seen_names:
                     errors.append(f"{label}: duplicate engine name")
-                seen_names.add(name)
+                else:
+                    seen_names.add(name)
 
         status = engine.get("status")
         if "status" in engine and (
             not isinstance(status, str) or status not in STATUS_TAXONOMY
         ):
             errors.append(
-                f"{label}: status '{status}' is not in the taxonomy "
+                f"{label}: status is not in the taxonomy "
                 f"({', '.join(STATUS_TAXONOMY)})"
             )
 
@@ -150,28 +248,48 @@ def validate_registry(data):
             if field not in engine:
                 continue
             value = engine.get(field)
-            if not isinstance(value, str) or not value.strip():
+            if not isinstance(value, str) or not value:
+                errors.append(f"{label}: {field} must be a non-empty string")
+            elif len(value) > MAX_FIELD_CHARS:
+                errors.append(
+                    f"{label}: {field} is too long "
+                    f"(limit {MAX_FIELD_CHARS} characters)"
+                )
+            elif not value.strip():
                 errors.append(f"{label}: {field} must be a non-empty string")
 
         for field in LIST_FIELDS:
             if field not in engine:
                 continue
-            value = engine.get(field)
-            if not isinstance(value, list) or not value:
-                errors.append(f"{label}: {field} must be a non-empty list")
-            elif not all(isinstance(item, str) and item for item in value):
-                errors.append(f"{label}: {field} must contain only non-empty strings")
+            problem = _list_error(label, field, engine.get(field))
+            if problem:
+                errors.append(problem)
 
         for field in ("related", "note"):
             if field in engine:
                 value = engine.get(field)
-                if not isinstance(value, str) or not value.strip():
+                if not isinstance(value, str) or not value:
                     errors.append(f"{label}: {field} must be a non-empty string")
+                elif len(value) > MAX_FIELD_CHARS:
+                    errors.append(
+                        f"{label}: {field} is too long "
+                        f"(limit {MAX_FIELD_CHARS} characters)"
+                    )
+                elif not value.strip():
+                    errors.append(f"{label}: {field} must be a non-empty string")
+
+        if "related" in engine:
+            value = engine.get("related")
+            if isinstance(value, str) and len(value) <= MAX_FIELD_CHARS:
+                related_refs.append((label, value))
 
         if "blockers" in engine:
             value = engine.get("blockers")
-            if not isinstance(value, list) or not all(
-                isinstance(item, str) and item for item in value
+            if not isinstance(value, list) or len(value) > MAX_LIST_ITEMS or not all(
+                isinstance(item, str)
+                and item
+                and len(item) <= MAX_FIELD_CHARS
+                for item in value
             ):
                 errors.append(
                     f"{label}: blockers must be a list of non-empty strings"
@@ -181,12 +299,24 @@ def validate_registry(data):
             home = engine.get("canonical_home")
             if not (
                 isinstance(home, str)
-                and home.startswith("https://github.com/KingVacua/")
+                and len(home) <= MAX_FIELD_CHARS
+                and _CANONICAL_HOME_RE.fullmatch(home) is not None
             ):
                 errors.append(
                     f"{label}: canonical_home must be a https URL under "
                     "github.com/KingVacua/"
                 )
+
+    for label, related in related_refs:
+        if related in seen_names:
+            continue
+        target = _safe_related(related)
+        if target is None:
+            errors.append(f"{label}: related must name an existing engine")
+        else:
+            errors.append(
+                f"{label}: related engine does not exist: {target}"
+            )
 
     return errors
 
