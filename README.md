@@ -35,7 +35,7 @@ Each block is defined by owner, permissions, inputs, outputs, failure modes, rep
 | `docs/ROADMAP.md` | Prioritized path from accepted architecture to demonstrable enforcement |
 | `registry/engines.yaml` | Machine-readable engine registry — Orca's capability map |
 | `src/orca_registry/` | Executable registry: validator, CLI (`validate` / `summary` / `heartbeat`), `python -m orca_registry` |
-| `tests/` | 131 standard-library tests, including validation of the canonical registry |
+| `tests/` | 164 standard-library tests, including validation of the canonical registry |
 | `.github/workflows/ci.yml` | CI on push/PR: install, tests, registry validation, demo (no network, no keys) |
 | `.github/workflows/heartbeat.yml` | Apollyon's pulse: 6-hourly scheduled validation refreshing `status/heartbeat.json` |
 
