@@ -1,7 +1,7 @@
 {
   "schema_version": 1,
   "repo": "KingVacua/Orca",
-  "changed_at": "2026-12-22T23:54:11Z",
+  "changed_at": "2026-12-23T04:51:50Z",
   "maintenance": false,
   "window_local": "02:00-03:00",
   "window_tz": "America/Chicago",
@@ -11,20 +11,15 @@
       "repo": "KingVacua/Orca",
       "newest": {
         "workflow": "self-check",
-        "sha": "f0c738b",
+        "sha": "634362f",
         "conclusion": "in_progress",
-        "started_at": "2026-12-22T23:54:01Z"
+        "started_at": "2026-12-23T04:51:38Z"
       },
       "late": [],
       "failed": [],
       "healed": [],
-      "skipped": [
-        {
-          "workflow": "-",
-          "reason": "skipped a run with an unreadable workflow path"
-        }
-      ],
-      "checked_at": "2026-12-22T23:54:11Z",
+      "skipped": [],
+      "checked_at": "2026-12-23T04:51:50Z",
       "window_local": "02:00-03:00",
       "window_tz": "America/Chicago",
       "window_utc": "08:00-09:00 UTC",
