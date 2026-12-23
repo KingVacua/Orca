@@ -1,7 +1,7 @@
 {
   "schema_version": 1,
   "repo": "KingVacua/Orca",
-  "changed_at": "2026-12-23T04:51:50Z",
+  "changed_at": "2026-12-23T05:52:28Z",
   "maintenance": false,
   "window_local": "02:00-03:00",
   "window_tz": "America/Chicago",
@@ -10,16 +10,28 @@
     {
       "repo": "KingVacua/Orca",
       "newest": {
-        "workflow": "self-check",
-        "sha": "634362f",
-        "conclusion": "in_progress",
-        "started_at": "2026-12-23T04:51:38Z"
+        "workflow": "Apollyon heartbeat",
+        "sha": "8c6aea0",
+        "conclusion": "pending",
+        "started_at": "2026-12-23T05:52:17Z"
       },
-      "late": [],
+      "late": [
+        {
+          "workflow": "heal missed schedules",
+          "file": "heal-schedules.yml",
+          "last": "2026-12-23T04:51:27Z",
+          "reason": "quiet for 61 minutes"
+        }
+      ],
       "failed": [],
-      "healed": [],
+      "healed": [
+        {
+          "workflow": "heal missed schedules",
+          "action": "dispatch"
+        }
+      ],
       "skipped": [],
-      "checked_at": "2026-12-23T04:51:50Z",
+      "checked_at": "2026-12-23T05:52:28Z",
       "window_local": "02:00-03:00",
       "window_tz": "America/Chicago",
       "window_utc": "08:00-09:00 UTC",
