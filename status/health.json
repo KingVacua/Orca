@@ -1,7 +1,7 @@
 {
   "schema_version": 1,
   "repo": "KingVacua/Orca",
-  "changed_at": "2026-12-24T19:06:01Z",
+  "changed_at": "2026-12-24T22:47:48Z",
   "maintenance": false,
   "window_local": "02:00-03:00",
   "window_tz": "America/Chicago",
@@ -10,12 +10,19 @@
     {
       "repo": "KingVacua/Orca",
       "newest": {
-        "workflow": "self-check",
+        "workflow": "Apollyon heartbeat",
         "sha": "613a28c",
-        "conclusion": "in_progress",
-        "started_at": "2026-12-24T19:05:47Z"
+        "conclusion": "pending",
+        "started_at": "2026-12-24T22:47:38Z"
       },
-      "late": [],
+      "late": [
+        {
+          "workflow": "heal missed schedules",
+          "file": "heal-schedules.yml",
+          "last": "2026-12-24T19:05:35Z",
+          "reason": "quiet for 222 minutes"
+        }
+      ],
       "failed": [],
       "healed": [],
       "skipped": [
@@ -36,7 +43,7 @@
           "reason": "skipped a run with an unreadable workflow path"
         }
       ],
-      "checked_at": "2026-12-24T19:06:01Z",
+      "checked_at": "2026-12-24T22:47:48Z",
       "window_local": "02:00-03:00",
       "window_tz": "America/Chicago",
       "window_utc": "08:00-09:00 UTC",
