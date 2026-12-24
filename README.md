@@ -35,9 +35,9 @@ Each block is defined by owner, permissions, inputs, outputs, failure modes, rep
 | `docs/ROADMAP.md` | Prioritized path from accepted architecture to demonstrable enforcement |
 | `registry/engines.yaml` | Machine-readable engine registry — Orca's capability map |
 | `src/orca_registry/` | Executable registry: validator, CLI (`validate` / `summary` / `heartbeat`), `python -m orca_registry` |
-| `tests/` | 164 standard-library tests, including validation of the canonical registry |
+| `tests/` | 166 standard-library tests, including validation of the canonical registry |
 | `.github/workflows/ci.yml` | CI on push/PR: install, tests, registry validation, demo (no network, no keys) |
-| `.github/workflows/heartbeat.yml` | Apollyon's pulse: 6-hourly scheduled validation refreshing `status/heartbeat.json` |
+| `.github/workflows/heartbeat.yml` | Apollyon's pulse: 6-hourly scheduled validation refreshing `status/heartbeat.json` on the `status` branch |
 
 ## Governing control rule
 
@@ -49,11 +49,12 @@ These are **accepted working canon** for boundaries and governance rules, and **
 
 ## Status snapshots
 
-`main` is protected. The self-check workflow writes its status snapshots to the
+`main` is protected. The self-check and heartbeat workflows write their status snapshots to the
 unprotected `status` branch, never to `main`:
 
 - [status/health.json](https://raw.githubusercontent.com/KingVacua/Orca/status/status/health.json)
 - [status/heal.json](https://raw.githubusercontent.com/KingVacua/Orca/status/status/heal.json)
+- [status/heartbeat.json](https://raw.githubusercontent.com/KingVacua/Orca/status/status/heartbeat.json)
 
 See also [status/README.md](status/README.md).
 

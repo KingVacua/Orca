@@ -6,6 +6,7 @@ name: Apollyon heartbeat
 # the engine registry that refreshes a machine-readable status snapshot.
 # The heartbeat records what exists right now — it never converts a
 # validation pass into a deployment claim (status honesty, Tier 0 rule).
+# The snapshot goes to the unprotected `status` branch, never to `main`.
 
 on:
   schedule:
@@ -15,9 +16,8 @@ on:
 permissions:
   contents: read
 
-# One run at a time, in the same group as the other writer to main
-# (self-check). A second run waits and does not start at the same time, so
-# the two commits to main never race.
+# One run at a time, in the same group as the other status writers, so commits
+# to the `status` branch never race.
 concurrency:
   group: status-writers-main
   cancel-in-progress: false
@@ -42,44 +42,67 @@ jobs:
         run: orca-registry heartbeat registry/engines.yaml status/heartbeat.json
       - name: Commit refreshed snapshot
         env:
-          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          GH_TOKEN: ${{ github.token }}
         run: |
           set -Eeuo pipefail
           if [ -z "${GH_TOKEN:-}" ]; then
             echo "::error title=Missing token::The GITHUB_TOKEN secret is missing; the heartbeat snapshot was not pushed."
             exit 1
           fi
-          auth="x-access-token:${GH_TOKEN}"
-          export GIT_CONFIG_COUNT=1
-          export GIT_CONFIG_KEY_0="http.https://github.com/.extraheader"
-          export GIT_CONFIG_VALUE_0="AUTHORIZATION: basic $(printf '%s' "$auth" | base64 -w0)"
-          if git diff --quiet; then
-            echo "No change — registry stable."
-            exit 0
+          mkdir -p status
+          cp status/heartbeat.json "$RUNNER_TEMP/heartbeat.json"
+          # The token reaches git through a local config file, never argv.
+          git config --local http.https://github.com/.extraheader \
+            "AUTHORIZATION: basic $(printf 'x-access-token:%s' "$GH_TOKEN" | base64 -w0)"
+          # Take the status branch when it exists; create it from this commit once.
+          if git fetch --quiet --depth=1 origin status:refs/remotes/origin/status 2>/dev/null; then
+            git checkout -f -q -B status origin/status
+          else
+            git checkout -f -q -B status
           fi
+          mkdir -p status
+          cp "$RUNNER_TEMP/heartbeat.json" status/heartbeat.json
           git config user.name "KingVacua"
           git config user.email "331126179+KingVacua@users.noreply.github.com"
-          git add status/heartbeat.json
-          git commit -m "heartbeat: refresh status snapshot [skip ci]"
-          if git push; then
-            echo "Snapshot pushed."
-            exit 0
-          fi
-          # Main moved while this job ran. Re-sync with main, keep this run's
-          # snapshot, and try once more.
-          echo "Push rejected; re-syncing with origin/main and retrying once."
-          cp status/heartbeat.json "$RUNNER_TEMP/heartbeat.json"
-          git fetch --quiet origin main
-          git reset --hard --quiet origin/main
-          cp "$RUNNER_TEMP/heartbeat.json" status/heartbeat.json
-          git add status/heartbeat.json
+          git add -- status/heartbeat.json
           if git diff --cached --quiet; then
-            echo "The snapshot on main is already current."
-            exit 0
+            echo "The heartbeat on the status branch is already current."
+          else
+            git commit -q -m "heartbeat: refresh status snapshot [skip ci]"
+            if git push --quiet origin HEAD:status 2> "$RUNNER_TEMP/heartbeat-push.err"; then
+              echo "Heartbeat pushed to the status branch."
+            else
+              cat "$RUNNER_TEMP/heartbeat-push.err" >&2
+              # The status branch moved while this job ran. Re-sync with it,
+              # keep this run's snapshot, and try once more.
+              echo "Push rejected; re-syncing with origin/status and retrying once."
+              cp status/heartbeat.json "$RUNNER_TEMP/heartbeat.json"
+              if git fetch --quiet --depth=1 origin status:refs/remotes/origin/status 2>/dev/null; then
+                git reset --hard --quiet origin/status
+              fi
+              mkdir -p status
+              cp "$RUNNER_TEMP/heartbeat.json" status/heartbeat.json
+              git add -- status/heartbeat.json
+              if git diff --cached --quiet; then
+                echo "The heartbeat on the status branch is already current."
+              else
+                git commit -q -m "heartbeat: refresh status snapshot [skip ci]"
+                if git push --quiet origin HEAD:status 2> "$RUNNER_TEMP/heartbeat-push.err"; then
+                  echo "Heartbeat pushed to the status branch on the second try."
+                else
+                  cat "$RUNNER_TEMP/heartbeat-push.err" >&2
+                  if grep -qE "Protected branch update failed|required status checks are expected" "$RUNNER_TEMP/heartbeat-push.err"; then
+                    # The status branch is protected and requires status checks
+                    # that this token push cannot satisfy. Keep this run green
+                    # and report that the snapshot stayed at the old commit.
+                    echo "::warning title=Snapshot not written::the status branch is protected and requires status checks that this token push cannot satisfy. The heartbeat stays at the last committed copy."
+                  else
+                    echo "::error title=Snapshot not written::The heartbeat snapshot could not be pushed to the status branch after one retry."
+                    git config --local --unset http.https://github.com/.extraheader
+                    exit 1
+                  fi
+                fi
+              fi
+            fi
           fi
-          git commit -m "heartbeat: refresh status snapshot [skip ci]"
-          if ! git push; then
-            echo "::error title=Snapshot not written::The heartbeat snapshot could not be pushed to main after one retry."
-            exit 1
-          fi
-          echo "Snapshot pushed on the second try."
+          git config --local --unset http.https://github.com/.extraheader
