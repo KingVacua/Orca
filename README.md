@@ -46,3 +46,14 @@ Each block is defined by owner, permissions, inputs, outputs, failure modes, rep
 ## Status
 
 These are **accepted working canon** for boundaries and governance rules, and **architectural direction** for Orca as a running service. No component here is claimed as deployed software. Every promotion from proposal to canon requires a traceable record — that rule is itself one of the building blocks.
+
+## Status snapshots
+
+`main` is protected. The self-check workflow writes its status snapshots to the
+unprotected `status` branch, never to `main`:
+
+- [status/health.json](https://raw.githubusercontent.com/KingVacua/Orca/status/status/health.json)
+- [status/heal.json](https://raw.githubusercontent.com/KingVacua/Orca/status/status/heal.json)
+
+See also [status/README.md](status/README.md).
+
