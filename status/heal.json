@@ -18,7 +18,7 @@
     "KingVacua/Orca|heal missed schedules|2026-12-28": "2026-12-28T18:56:54Z",
     "KingVacua/Orca|heal missed schedules|2026-12-29": "2026-12-29T17:36:42Z",
     "KingVacua/Orca|heal schedule backstop|2026-12-29": "2026-12-29T22:50:43Z",
-    "KingVacua/Orca|heal schedule backstop|2026-12-30": "2026-12-30T01:12:23Z",
+    "KingVacua/Orca|heal schedule backstop|2026-12-30": "2026-12-30T03:10:27Z",
     "KingVacua/Orca|security alert guard|2026-12-25": "2026-12-25T11:56:57Z",
     "KingVacua/Orca|security alert guard|2026-12-26": "2026-12-26T19:41:38Z",
     "KingVacua/Orca|security alert guard|2026-12-28": "2026-12-28T02:40:58Z",
@@ -33,7 +33,7 @@
     "KingVacua/Orca|self-check|2026-12-28": "2026-12-28T21:22:01Z",
     "KingVacua/Orca|self-check|2026-12-29": "2026-12-29T19:51:08Z",
     "KingVacua/Orca|self-check|2026-12-30": "2026-12-30T01:12:23Z",
-    "heal|KingVacua/Orca|.github/workflows/heal-backstop.yml": "2026-12-30T01:12:23Z",
+    "heal|KingVacua/Orca|.github/workflows/heal-backstop.yml": "2026-12-30T03:10:27Z",
     "heal|KingVacua/Orca|.github/workflows/heal-schedules.yml": "2026-12-29T17:36:42Z",
     "heal|KingVacua/Orca|.github/workflows/heartbeat.yml": "2026-12-29T22:18:21Z",
     "heal|KingVacua/Orca|.github/workflows/self-check.yml": "2026-12-30T01:12:23Z"
