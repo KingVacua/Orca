@@ -11,7 +11,7 @@
     "KingVacua/Orca|Apollyon heartbeat|2026-12-27": "2026-12-27T21:01:17Z",
     "KingVacua/Orca|Apollyon heartbeat|2026-12-29": "2026-12-29T22:18:21Z",
     "KingVacua/Orca|Apollyon heartbeat|2026-12-30": "2026-12-30T22:19:13Z",
-    "KingVacua/Orca|Apollyon heartbeat|2026-12-31": "2026-12-31T06:07:16Z",
+    "KingVacua/Orca|Apollyon heartbeat|2026-12-31": "2026-12-31T21:02:52Z",
     "KingVacua/Orca|heal missed schedules|2026-12-23": "2026-12-23T05:52:28Z",
     "KingVacua/Orca|heal missed schedules|2026-12-24": "2026-12-24T22:47:45Z",
     "KingVacua/Orca|heal missed schedules|2026-12-25": "2026-12-25T21:56:17Z",
@@ -41,7 +41,7 @@
     "KingVacua/Orca|self-check|2026-12-31": "2026-12-31T18:00:38Z",
     "heal|KingVacua/Orca|.github/workflows/heal-backstop.yml": "2026-12-31T21:02:34Z",
     "heal|KingVacua/Orca|.github/workflows/heal-schedules.yml": "2026-12-31T21:02:34Z",
-    "heal|KingVacua/Orca|.github/workflows/heartbeat.yml": "2026-12-31T06:07:16Z",
+    "heal|KingVacua/Orca|.github/workflows/heartbeat.yml": "2026-12-31T21:02:52Z",
     "heal|KingVacua/Orca|.github/workflows/self-check.yml": "2026-12-31T18:00:38Z"
   },
   "reruns": {
