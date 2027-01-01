@@ -1,7 +1,7 @@
 {
   "schema_version": 1,
   "repo": "KingVacua/Orca",
-  "changed_at": "2027-01-01T12:12:07Z",
+  "changed_at": "2027-01-01T17:37:56Z",
   "maintenance": false,
   "window_local": "02:00-03:00",
   "window_tz": "America/Chicago",
@@ -13,13 +13,26 @@
         "workflow": "self-check",
         "sha": "d68411a",
         "conclusion": "in_progress",
-        "started_at": "2027-01-01T12:11:43Z"
+        "started_at": "2027-01-01T17:37:43Z"
       },
-      "late": [],
+      "late": [
+        {
+          "workflow": "heal schedule backstop",
+          "file": "heal-backstop.yml",
+          "last": "2027-01-01T12:37:44Z",
+          "reason": "quiet for 300 minutes"
+        },
+        {
+          "workflow": "heal missed schedules",
+          "file": "heal-schedules.yml",
+          "last": "2027-01-01T12:11:32Z",
+          "reason": "quiet for 326 minutes"
+        }
+      ],
       "failed": [],
       "healed": [],
       "skipped": [],
-      "checked_at": "2027-01-01T12:12:07Z",
+      "checked_at": "2027-01-01T17:37:56Z",
       "window_local": "02:00-03:00",
       "window_tz": "America/Chicago",
       "window_utc": "08:00-09:00 UTC",
