@@ -1,29 +1,47 @@
 {
   "schema_version": 1,
   "repo": "KingVacua/Orca",
-  "changed_at": "2027-01-02T08:07:36Z",
-  "maintenance": true,
+  "changed_at": "2027-01-02T10:14:00Z",
+  "maintenance": false,
   "window_local": "02:00-03:00",
   "window_tz": "America/Chicago",
   "window_utc": "08:00-09:00 UTC",
   "repos": [
     {
       "repo": "KingVacua/Orca",
-      "checked_at": "2027-01-02T08:07:36Z",
-      "window_local": "02:00-03:00",
-      "window_tz": "America/Chicago",
-      "window_utc": "08:00-09:00 UTC",
-      "maintenance": true,
-      "newest": null,
-      "late": [],
+      "newest": {
+        "workflow": "self-check",
+        "sha": "c8b88c4",
+        "conclusion": "in_progress",
+        "started_at": "2027-01-02T10:13:50Z"
+      },
+      "late": [
+        {
+          "workflow": "heal schedule backstop",
+          "file": "heal-backstop.yml",
+          "last": "2027-01-02T08:10:00Z",
+          "reason": "quiet for 124 minutes"
+        },
+        {
+          "workflow": "heal missed schedules",
+          "file": "heal-schedules.yml",
+          "last": "2027-01-02T08:07:16Z",
+          "reason": "quiet for 126 minutes"
+        }
+      ],
       "failed": [],
       "healed": [],
       "skipped": [
         {
           "workflow": "-",
-          "reason": "maintenance window: status only"
+          "reason": "skipped a run with an unreadable workflow path"
         }
-      ]
+      ],
+      "checked_at": "2027-01-02T10:14:00Z",
+      "window_local": "02:00-03:00",
+      "window_tz": "America/Chicago",
+      "window_utc": "08:00-09:00 UTC",
+      "maintenance": false
     }
   ]
 }
