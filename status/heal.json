@@ -29,7 +29,7 @@
     "KingVacua/Orca|heal schedule backstop|2026-12-30": "2026-12-30T22:19:13Z",
     "KingVacua/Orca|heal schedule backstop|2026-12-31": "2026-12-31T23:24:56Z",
     "KingVacua/Orca|heal schedule backstop|2027-01-01": "2027-01-01T22:53:31Z",
-    "KingVacua/Orca|heal schedule backstop|2027-01-02": "2027-01-02T03:04:58Z",
+    "KingVacua/Orca|heal schedule backstop|2027-01-02": "2027-01-02T08:07:21Z",
     "KingVacua/Orca|security alert guard|2026-12-25": "2026-12-25T11:56:57Z",
     "KingVacua/Orca|security alert guard|2026-12-26": "2026-12-26T19:41:38Z",
     "KingVacua/Orca|security alert guard|2026-12-28": "2026-12-28T02:40:58Z",
@@ -46,11 +46,11 @@
     "KingVacua/Orca|self-check|2026-12-30": "2026-12-30T22:19:13Z",
     "KingVacua/Orca|self-check|2026-12-31": "2026-12-31T23:24:56Z",
     "KingVacua/Orca|self-check|2027-01-01": "2027-01-01T20:15:47Z",
-    "KingVacua/Orca|self-check|2027-01-02": "2027-01-02T01:26:04Z",
-    "heal|KingVacua/Orca|.github/workflows/heal-backstop.yml": "2027-01-02T03:04:58Z",
+    "KingVacua/Orca|self-check|2027-01-02": "2027-01-02T08:07:21Z",
+    "heal|KingVacua/Orca|.github/workflows/heal-backstop.yml": "2027-01-02T08:07:21Z",
     "heal|KingVacua/Orca|.github/workflows/heal-schedules.yml": "2027-01-02T03:04:58Z",
     "heal|KingVacua/Orca|.github/workflows/heartbeat.yml": "2027-01-02T03:05:14Z",
-    "heal|KingVacua/Orca|.github/workflows/self-check.yml": "2027-01-02T01:26:04Z"
+    "heal|KingVacua/Orca|.github/workflows/self-check.yml": "2027-01-02T08:07:21Z"
   },
   "reruns": {
     "KingVacua/Orca|Apollyon heartbeat|49439711679": "2026-12-15T01:43:35Z",
